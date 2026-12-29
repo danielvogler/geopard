@@ -9,7 +9,6 @@ outside the time window they span.
 from __future__ import annotations
 
 import logging
-from itertools import pairwise
 
 import numpy as np
 from shapely.geometry import Point
@@ -107,10 +106,8 @@ def within_radius(gpx_data: np.ndarray, centroid: Coordinates | None, radius: fl
 
 def run_boundaries(indices: list[int]) -> list[int]:
     """Reduce each run of consecutive indices to its first and last."""
-    ordered = sorted(set(indices))
-    gaps = [edge for a, b in pairwise(ordered) if a + 1 < b for edge in (a, b)]
-
-    return ordered[:1] + gaps + ordered[-1:]
+    points = set(indices)
+    return sorted(i for i in points if i - 1 not in points or i + 1 not in points)
 
 
 def crop_track(
