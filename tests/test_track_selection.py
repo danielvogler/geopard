@@ -47,6 +47,20 @@ def test_returns_the_edges_of_each_run_not_every_point(gp, gold, activity):
     assert len(indices) < 10
 
 
+def test_an_isolated_visit_contributes_one_candidate(gp, gold, activity):
+    sparse = activity[:, ::5]
+    points, indices = gp.nearest_neighbours(sparse, gold[:, 0], 7.0)
+
+    assert indices == [8]
+    assert points.shape == (4, 1)
+
+
+def test_isolated_visits_between_longer_runs_are_returned_once():
+    from geopard.selection import run_boundaries
+
+    assert run_boundaries([1, 2, 3, 6, 9, 10, 11]) == [1, 3, 6, 9, 11]
+
+
 def test_a_larger_radius_finds_at_least_as_many(gp, gold, activity):
     _, narrow = gp.nearest_neighbours(activity, gold[:4, 0], 7.0)
     _, wide = gp.nearest_neighbours(activity, gold[:4, 0], 50.0)
